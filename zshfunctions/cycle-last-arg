@@ -1,0 +1,75 @@
+# ZLE widget, registered in ~/.zshrc as both cycle-last-arg and cycle-next-arg.
+#
+# Ctrl+P (cycle-last-arg) cycles through all words of previous commands, newest first:
+#   last word of last cmd → ... → first word of last cmd → last word of the cmd before → ...
+# Ctrl+N (cycle-next-arg) steps back the other way (towards the newest word,
+# then the line as typed).
+# Words are inserted at the cursor, wherever it is.
+#
+# State: which history entry and which word (counted from the end) we're on,
+# plus where we inserted and how long the word is so the next press can replace it.
+typeset -gi _cla_cmd _cla_idx _cla_pos _cla_len
+local -a words
+local word
+
+# Fresh start unless the previous key press was also one of our widgets
+if [[ $LASTWIDGET != (cycle-last-arg|cycle-next-arg) ]]; then
+    _cla_cmd=$(( HISTNO - 1 ))
+    _cla_idx=0
+    _cla_pos=$CURSOR
+    _cla_len=0
+fi
+
+# Not in the middle of a cycle: behave like the normal Ctrl+N
+if [[ $WIDGET == cycle-next-arg ]] && (( _cla_idx < 1 )); then
+    zle .down-line-or-history
+    return
+fi
+
+# Remove the word inserted by the previous press
+BUFFER=${BUFFER:0:_cla_pos}${BUFFER:_cla_pos+_cla_len}
+CURSOR=$_cla_pos
+_cla_len=0
+
+if [[ $WIDGET == cycle-next-arg ]]; then
+    (( _cla_idx-- ))
+    if (( _cla_idx < 1 )); then
+        # Move to the last word of the next newer command that has words
+        while (( ++_cla_cmd < HISTNO )); do
+            words=(${(z)history[$_cla_cmd]})
+            if (( $#words > 0 )); then
+                _cla_idx=$#words
+                break
+            fi
+        done
+        # Past the newest command: back to the line as typed
+        if (( _cla_cmd >= HISTNO )); then
+            _cla_cmd=$(( HISTNO - 1 ))
+            _cla_idx=0
+            return
+        fi
+    else
+        words=(${(z)history[$_cla_cmd]})
+    fi
+else
+    (( _cla_idx++ ))
+    # Step to older commands until one has a word at this position
+    while (( _cla_cmd >= 1 )); do
+        words=(${(z)history[$_cla_cmd]})
+        (( _cla_idx <= $#words )) && break
+        (( _cla_cmd-- ))
+        _cla_idx=1
+    done
+    # Ran out of history: leave the line as typed and start over on next press
+    if (( _cla_cmd < 1 )); then
+        _cla_cmd=$(( HISTNO - 1 ))
+        _cla_idx=0
+        zle beep
+        return
+    fi
+fi
+
+word=${words[-_cla_idx]}
+BUFFER=${BUFFER:0:_cla_pos}${word}${BUFFER:_cla_pos}
+_cla_len=${#word}
+CURSOR=$(( _cla_pos + _cla_len ))

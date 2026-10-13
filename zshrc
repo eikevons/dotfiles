@@ -108,6 +108,11 @@ zle -N self-insert url-quote-magic
 
 bindkey -v
 
+# Ctrl+P / Ctrl+N cycle through the words of previous commands
+# (see ~/.zshfunctions/cycle-last-arg)
+zle -N cycle-last-arg
+zle -N cycle-next-arg cycle-last-arg
+
 # viins
 bindkey "^U" backward-kill-line
 bindkey "^H"  vi-backward-kill-word
@@ -127,7 +132,8 @@ bindkey "^E" end-of-line
 [[ -z "$terminfo[knp]" ]] || bindkey "$terminfo[knp]" history-beginning-search-forward
 
 bindkey "^R" history-incremental-search-backward
-bindkey "\e." insert-last-word
+bindkey "^P" cycle-last-arg
+bindkey "^N" cycle-next-arg
 whence changecolors &>/dev/null && bindkey -s "[24~" "changecolors
 "  # use the same change-color key binding as in vim
 
