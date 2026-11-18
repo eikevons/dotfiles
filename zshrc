@@ -296,6 +296,11 @@ if (( $#commands[uv] )); then
   fi
 fi
 
+# Enable podman completion if installed
+if (( $#commands[podman] )); then
+  eval "$(podman completion zsh)"
+fi
+
 # complete all my process names
 zstyle ':completion:*:processes-names' command \
     'ps c -u ${USER} -o command | uniq'
