@@ -16,6 +16,16 @@ setopt hist_ignore_space
 
 autoload -U add-zsh-hook
 
+# Set gg to git repo root, unset otherwise
+if (( $+commands[git] )); then
+  set_gg () {
+    local root
+    root=$(git rev-parse --show-toplevel 2>/dev/null) && export gg="$root" || unset -m 'gg'
+  }
+  chpwd_functions+=(set_gg)
+  set_gg
+fi
+
 typeset -U fpath
 if [[ -d "${HOME}/.zshfunctions" ]]; then
     fpath=("${HOME}/.zshfunctions" $fpath)
