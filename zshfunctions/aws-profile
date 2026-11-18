@@ -1,0 +1,18 @@
+local config_file="$HOME/.aws/config"
+
+if [[ ! -f $config_file ]]; then
+  echo "No AWS config file found at $config_file" >&2
+  return 1
+fi
+
+local profile
+
+profile=$(grep '^\[profile ' "$config_file" | sed 's/^\[profile //' | sed 's/\]$//' | fzf --layout=reverse --tac --preview="grep -A 20 '^\[profile {} \]' \"$config_file\" | head -25")
+
+# No profile selected
+if [[ -z $profile ]]; then
+  return 1
+fi
+
+export AWS_PROFILE="$profile"
+print "AWS_PROFILE set to: $profile"
