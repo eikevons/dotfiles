@@ -1,1 +1,1 @@
-command dict "$@" | /usr/bin/colorit
+command dict "$@" | colorit
