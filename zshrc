@@ -16,16 +16,6 @@ setopt hist_ignore_space
 
 autoload -U add-zsh-hook
 
-# Set gg to git repo root, unset otherwise
-if (( $+commands[git] )); then
-  set_gg () {
-    local root
-    root=$(git rev-parse --show-toplevel 2>/dev/null) && export gg="$root" || unset -m 'gg'
-  }
-  chpwd_functions+=(set_gg)
-  set_gg
-fi
-
 typeset -U fpath
 if [[ -d "${HOME}/.zshfunctions" ]]; then
     fpath=("${HOME}/.zshfunctions" $fpath)
@@ -381,6 +371,18 @@ elif (( $+commands[fzf] )); then
   # Homebrew / recent fzf (>= 0.48) provides both via --zsh
   export FZF_DEFAULT_OPTS="--reverse"
   source <(fzf --zsh)
+fi
+
+# Set gg to git repo root, unset otherwise
+if (( $+commands[git] )); then
+  _set_gg () {
+    local root
+    root=$(git rev-parse --show-toplevel 2>/dev/null) && export gg="$root" || unset -m 'gg'
+  }
+  add-zsh-hook chpwd _set_gg
+  _set_gg
+else
+  no_set_gg=boo
 fi
 
 # Use colorized file names for completion.
