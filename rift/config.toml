@@ -1,0 +1,119 @@
+[settings]
+animate = false
+default_disable = false
+mouse_follows_focus = false
+focus_follows_mouse = true
+
+# dwm-like: master on the left, remaining windows stacked on the right
+[settings.layout]
+mode = "master_stack"
+
+[settings.layout.master_stack]
+master_ratio = 0.75
+master_count = 1
+master_side = "left"
+new_window_placement = "master"
+
+[settings.layout.stack]
+# 0 = stacked windows fully overlap (no peeking offset)
+stack_offset = 0.0
+
+[settings.layout.gaps.outer]
+top = 5
+left = 5
+bottom = 5
+right = 5
+
+[settings.layout.gaps.inner]
+horizontal = 5
+vertical = 5
+
+[virtual_workspaces]
+enabled = true
+default_workspace_count = 7
+workspace_names = ["1", "2", "3", "4", "Web", "Com", "Attic"]
+workspace_auto_back_and_forth = false
+prevent_wrapping = true
+
+[settings.ui.menu_bar]
+enabled = true
+show_empty = false
+mode = "all"
+display_style = "label"
+active_label = "name"
+
+[keys]
+# Zoomed overview (rift's mission control) of the current tag's windows
+"Alt + Z" = "show_mission_control_current"
+"Alt + Shift + Z" = "toggle_space_activated"
+# Tags (workspace indices are 0-based)
+"Alt + 1" = { switch_to_workspace = 0 }
+"Alt + 2" = { switch_to_workspace = 1 }
+"Alt + 3" = { switch_to_workspace = 2 }
+"Alt + 4" = { switch_to_workspace = 3 }
+"Alt + 5" = { switch_to_workspace = 4 }
+"Alt + W" = { switch_to_workspace = 4 }
+"Alt + 6" = { switch_to_workspace = 5 }
+"Alt + C" = { switch_to_workspace = 5 }
+
+# Attic (index 6): park windows here, then browse them in the zoomed overview
+"Alt + A" = { move_window_to_workspace = 6 }
+"Alt + Shift + A" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace switch 6; sleep 0.2; rift-cli execute mission-control show-current"] }
+
+"Alt + Ctrl + 1" = { move_window_to_workspace = 0 }
+"Alt + Shift + 1" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 0; rift-cli execute workspace switch 0"] }
+"Alt + Ctrl + 2" = { move_window_to_workspace = 1 }
+"Alt + Shift + 2" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 1; rift-cli execute workspace switch 1"] }
+"Alt + Ctrl + 3" = { move_window_to_workspace = 2 }
+"Alt + Shift + 3" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 2; rift-cli execute workspace switch 2"] }
+"Alt + Ctrl + 4" = { move_window_to_workspace = 3 }
+"Alt + Shift + 4" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 3; rift-cli execute workspace switch 3"] }
+"Alt + Ctrl + 5" = { move_window_to_workspace = 4 }
+"Alt + Shift + 5" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 4; rift-cli execute workspace switch 4"] }
+"Alt + Ctrl + W" = { move_window_to_workspace = 4 }
+"Alt + Shift + W" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 4; rift-cli execute workspace switch 4"] }
+"Alt + Ctrl + 6" = { move_window_to_workspace = 5 }
+"Alt + Shift + 6" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 5; rift-cli execute workspace switch 5"] }
+"Alt + Ctrl + C" = { move_window_to_workspace = 5 }
+"Alt + Shift + C" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; rift-cli execute workspace move-window 5; rift-cli execute workspace switch 5"] }
+
+# Promote the active window to the master area
+"Alt + Enter" = "promote_to_master"
+
+# Jump back to the previously active tag (like dwm's view-previous)
+"Alt + Tab" = "switch_to_last_workspace"
+
+# Layout modes
+"Alt + T" = { set_workspace_layout = { mode = "master_stack" } }
+"Alt + M" = { set_workspace_layout = { mode = "stack" } }
+
+# Cycle focus through master/stack windows
+# "Alt + J" = "next_window"
+# "Alt + K" = "prev_window"
+"Alt + K" = { exec = [ "/Users/janeikevonseggern/.config/rift/rift-focus-walk.sh", "up" ] }
+"Alt + J" = { exec = [ "/Users/janeikevonseggern/.config/rift/rift-focus-walk.sh", "down" ] }
+
+# "Alt + Up" = { move_focus = "up" }
+# "Alt + Down" = { move_focus = "down" }
+# "Alt + Left" = { move_focus = "left" }
+"Alt + H" = { move_focus = "left" }
+# "Alt + Right" = { move_focus = "right" }
+"Alt + L" = { move_focus = "right" }
+
+# Move the focused window down/up through master/stack
+"Alt + Shift + J" = { move_node = "down" }
+"Alt + Shift + K" = { move_node = "up" }
+
+# Master window count
+"Alt + I" = { adjust_master_count = { delta = 1 } }
+"Alt + D" = { adjust_master_count = { delta = -1 } }
+
+# Master width
+"Alt + Shift + H" = { adjust_master_ratio = -0.05 }
+"Alt + Shift + L" = { adjust_master_ratio = 0.05 }
+
+# Toggle master width between 50% and 75%. The current ratio is read from
+# `rift-cli query layout` (master width / tiling-area width); within 45-55% it
+# goes to 75%, anything else goes to 50%. adjust-master-ratio clamps to 0.95, so
+# +1 snaps to 0.95 first, then the delta lands on the target (-0.20 -> 0.75, -0.45 -> 0.50).
+"Alt + Equal" = { exec = ["/bin/bash", "-c", "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin\"; r=$(rift-cli query layout | jq -r '(.container_tree.frame.size.width) as $t | ([.container_tree.children[]? | select(.role==\"master\") | .frame.size.width] | first // 0) / $t'); if awk -v r=\"$r\" 'BEGIN{exit !(r>0.45 && r<0.55)}'; then d=-0.20; else d=-0.45; fi; rift-cli execute layout adjust-master-ratio 1; rift-cli execute layout adjust-master-ratio -- $d"] }
