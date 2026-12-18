@@ -7,7 +7,12 @@ fi
 
 local profile
 
-profile=$(grep '^\[profile ' "$config_file" | sed 's/^\[profile //' | sed 's/\]$//' | fzf --layout=reverse --tac --preview="grep -A 20 '^\[profile {} \]' \"$config_file\" | head -25")
+profile=$(grep '^\[profile ' "$config_file" | sed 's/^\[profile //' | sed 's/\]$//' \
+  | awk -v cur="$AWS_PROFILE" '$0 == cur { printf "\033[1m%s *\033[0m\n", $0; next } { print }' \
+  | fzf --ansi --layout=reverse --preview="grep -A 20 '^\[profile {1}\]' \"$config_file\" | head -25")
+
+# Strip the " *" marker from the selection (fzf already strips the ANSI codes)
+profile="${profile% \*}"
 
 # No profile selected
 if [[ -z $profile ]]; then
