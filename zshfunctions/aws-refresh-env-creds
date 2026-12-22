@@ -1,0 +1,12 @@
+# aws-refresh-env-creds [profile]: drop stale AWS credential env vars and export fresh ones (SSO)
+aws-refresh-env-creds() {
+  [[ -n $1 ]] && export AWS_PROFILE=$1
+  unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION
+
+  local creds
+  if ! creds=$(aws configure export-credentials --format env 2>/dev/null); then
+    aws sso login || return
+    creds=$(aws configure export-credentials --format env) || return
+  fi
+  eval "$creds"
+}
