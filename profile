@@ -3,8 +3,21 @@
 # this should work both in bash and zsh
 umask 0022
 
-# NOTE: To set environment variables use ${VAR_NAME:+:$VAR_NAME} to make sure
-# that ':' is only added if $VAR_NAME was previously set.
+# NOTE: To add to PATH-like variables use _path_add (defined below). It only adds
+# a directory once and only adds ':' if the variable was previously set.
+#
+# usage: _path_add prepend|append VAR_NAME DIR
+_path_add() {
+    eval "_old=\${$2-}"
+    case ":$_old:" in
+        *:"$3":*) return 0 ;;
+    esac
+    case $1 in
+        prepend) _new="$3${_old:+:$_old}" ;;
+        append)  _new="${_old:+$_old:}$3" ;;
+    esac
+    export "$2=$_new"
+}
 
 # # This is needed by pyminuit to work
 # if [ -d /usr/lib/root/5.18 ]; then
@@ -17,24 +30,28 @@ umask 0022
 
 # MacOSX settings
 # ensure that homebrew is preferred over system exes
-command -v brew 2>&1 >/dev/null && eval "$(brew shellenv)"
+command -v brew >/dev/null 2>&1 && eval "$(brew shellenv)"
 
-# prefere coreutils over system exes
-_gnubin="/opt/homebrew/opt/coreutils/libexec/gnubin" 
-[ -d "$_gnubin" ] && {
-  export PATH="$_gnubin:$PATH"
-}
-unset _gnubin
+# Homebrew tools to prefer over system exes: coreutils, GNU sed, libpq (psql).
+# Each one is prepended, so later entries take precedence over earlier ones.
+for _dir in \
+    /opt/homebrew/opt/coreutils/libexec/gnubin \
+    /opt/homebrew/opt/gnu-sed/libexec/gnubin \
+    /opt/homebrew/opt/libpq/bin
+do
+    [ -d "$_dir" ] && _path_add prepend PATH "$_dir"
+done
+unset _dir
 
 # handle homeusr stuff
 HOMEUSR="${HOME}/.local"
-if [ -d $HOMEUSR ]; then
-    if [ -d ${HOMEUSR}/bin ]; then
-        export PATH="${HOMEUSR}/bin${PATH:+:$PATH}"
+if [ -d "$HOMEUSR" ]; then
+    if [ -d "${HOMEUSR}/bin" ]; then
+        _path_add prepend PATH "${HOMEUSR}/bin"
     fi
 
-    if [ -d ${HOMEUSR}/lib ]; then
-        export LD_LIBRARY_PATH="${HOMEUSR}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    if [ -d "${HOMEUSR}/lib" ]; then
+        _path_add prepend LD_LIBRARY_PATH "${HOMEUSR}/lib"
     fi
 
     # if [ -d ${HOMEUSR}/lib/python ] ; then
@@ -47,30 +64,38 @@ if [ -d $HOMEUSR ]; then
         # export PYTHONPATH="${HOMEUSR}/lib/python2.5/site-packages/:${PYTHONPATH}"
     # fi
 
-    if [ -d ${HOMEUSR}/man ] ; then
-        export MANPATH="${HOMEUSR}/man${MANPATH:+:$MANPATH}"
+    if [ -d "${HOMEUSR}/man" ] ; then
+        _path_add prepend MANPATH "${HOMEUSR}/man"
     fi
 fi
 unset HOMEUSR
 
+# env script, e.g. as installed by uv
+if [ -f "$HOME/.local/bin/env" ]; then
+    . "$HOME/.local/bin/env"
+fi
+
 GOPATH=$HOMEUSR/go
-if [ -d $GOPATH ]; then
+if [ -d "$GOPATH" ]; then
     export GOPATH
-    if [ -d $GOPATH/bin ]; then
-        export PATH="$PATH${PATH:+:}$GOPATH/bin"
+    if [ -d "$GOPATH/bin" ]; then
+        _path_add append PATH "$GOPATH/bin"
     fi
 else
   unset GOPATH
 fi
 
 # For bibsync <https://github.com/minad/bibsync>
-if [ -d $HOME/.gem/ ]; then
-    export GEM_HOME=$HOME/.gem/
+if [ -d "$HOME/.gem/" ]; then
+    export GEM_HOME="$HOME/.gem/"
 fi
 
 # if [ -d ${HOME}/projects/rivet/helpers/generators/liblinks ]; then
     # export AGILE_GEN_PATH=${HOME}/projects/rivet/helpers/generators/liblinks
 # fi
+
+unset -f _path_add
+unset _old _new
 
 # Start ssh-agent if necessary.
 # SSHAGENT=/usr/bin/ssh-agent
@@ -85,6 +110,6 @@ fi
 # Move tex-data to a hidden directory
 export TEXMFHOME="$HOME/.local/texmf"
 
-if [ -f $HOME/.profile-secret ]; then
-    . $HOME/.profile-secret
+if [ -f "$HOME/.profile-secret" ]; then
+    . "$HOME/.profile-secret"
 fi
